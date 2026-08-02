@@ -15,6 +15,12 @@ DEFAULT_MODEL_ID = "eleven_multilingual_v2"
 DEFAULT_OUTPUT_FORMAT = "mp3_44100_128"
 
 
+def check_connectivity(timeout: float = 10) -> int:
+    """Make a keyless, non-billable request and return its HTTP status code."""
+    response = requests.get(API_BASE_URL, timeout=timeout)
+    return response.status_code
+
+
 def synthesize_speech(
     text: str,
     api_key: str,
@@ -46,7 +52,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Call the ElevenLabs Text to Speech API and save audio output."
     )
-    parser.add_argument("text", help="Text to convert to speech.")
+    parser.add_argument("text", nargs="?", help="Text to convert to speech.")
+    parser.add_argument(
+        "--check-connectivity",
+        action="store_true",
+        help="Check API network access without an API key or billable request.",
+    )
     parser.add_argument(
         "--output",
         default="speech.mp3",
@@ -74,6 +85,17 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run the CLI."""
     args = parse_args()
+    if args.check_connectivity:
+        status_code = check_connectivity()
+        print(
+            f"Connected to {API_BASE_URL} (HTTP {status_code}); "
+            "no API key was sent."
+        )
+        return
+
+    if not args.text:
+        raise SystemExit("Provide text to synthesize or use --check-connectivity.")
+
     api_key = os.environ.get("ELEVENLABS_API_KEY")
     if not api_key:
         raise SystemExit("Set ELEVENLABS_API_KEY before running this script.")
