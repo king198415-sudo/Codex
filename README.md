@@ -11,6 +11,19 @@ python -m pip install -r requirements.txt
 export ELEVENLABS_API_KEY="your_api_key_here"
 ```
 
+## Free connectivity check
+
+Before using a key or making a text-to-speech request, verify DNS, TLS, and HTTP
+connectivity to the ElevenLabs API endpoint:
+
+```bash
+python elevenlabs_tts.py --check-connectivity
+```
+
+This sends a `GET` request to the API base URL without an API key. Any HTTP
+status code confirms that the network path is working; it does not request audio
+generation and therefore does not consume text-to-speech quota.
+
 ## Usage
 
 ```bash
